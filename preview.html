@@ -1,0 +1,117 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>XboardRelayPlus</title><style>
+:root{--ink:#15251f;--muted:#576b61;--edge:#d6dfd7;--pine:#0f5040;--mint:#b4efb5;--paper:#f3f5ef;font:15px "Inter","Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}*{box-sizing:border-box}body{margin:0}h1,h2,h3,p{margin:0}button,input,select{font:inherit}button{cursor:pointer;background:white;border:1px solid #c5d2c9;color:var(--ink);font-weight:600;font-size:13px;padding:9px 14px;border-radius:7px}button:hover{background:#edf4ec}button:disabled{opacity:.5;cursor:default}.primary{background:var(--pine);color:white;border-color:var(--pine)}.primary:hover{background:#19674f}button:focus-visible,a:focus-visible{outline:3px solid #3da97f;outline-offset:3px}header{background:#14291f;color:white;display:flex;justify-content:space-between;align-items:center;padding:15px max(4vw,20px);gap:16px}header strong{font-size:20px;letter-spacing:-.8px;display:flex;align-items:center;gap:12px}header b{color:#aeecb7}header i{font-style:normal;color:#173e2d;background:#a9e6af;display:grid;place-items:center;width:33px;height:33px;border-radius:9px;font-weight:800}header span{font:12px Consolas,monospace;color:#d0e4d6}main{max-width:1480px;margin:auto;padding:34px 4vw 58px}.heading,.bar,.foot,.route-head,.buttons{display:flex;align-items:center;justify-content:space-between;gap:12px}.heading{margin-bottom:24px}h1{font-size:clamp(29px,3.1vw,48px);letter-spacing:-.055em;font-weight:640}.heading p,small{color:var(--muted);line-height:1.5}.heading p{margin-top:5px}.workspace{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(280px,1fr);gap:18px;align-items:stretch}section,.topology{background:#fff;border:1px solid var(--edge);border-radius:15px;overflow:hidden}.bar{padding:20px 22px}.bar h2,.topology h2{font-size:21px;letter-spacing:-.7px}.bar h2 span{font:12px Consolas,monospace;border:1px solid var(--edge);border-radius:20px;padding:2px 7px;vertical-align:middle;margin-left:5px}.topology{position:relative;isolation:isolate;color:white;background:#173b32;background-image:radial-gradient(#42705d 1px,transparent 1px);background-size:16px 16px;display:flex;flex-direction:column;justify-content:space-between;padding:22px 25px}.topology:before{content:'';position:absolute;z-index:-1;inset:0;opacity:.42;background:repeating-radial-gradient(ellipse at 86% 180%,transparent 0 46px,#3d7059 47px,transparent 49px 70px);pointer-events:none}.topology small,.foot{color:#c2dacb}.maphead{display:flex;justify-content:space-between;align-items:center;gap:10px}.maphead select{max-width:50%;background:#224e40;color:white;border-color:#557b69;padding:7px 10px;font-size:12px}.flow{display:flex;align-items:flex-start;padding:29px 0 23px;justify-content:center}.node{text-align:center;min-width:0;flex:0 1 31%;overflow-wrap:anywhere}.node i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border:1px solid #7fae92;background:#295942;color:var(--mint);border-radius:12px;font-style:normal;font-size:22px}.node b,.node small{display:block}.node b{font-size:14px}.node small,code,.foot{font:12px Consolas,"Courier New",monospace}.wire{flex:1;border-top:2px dashed #7faa90;position:relative;margin-top:22px}.wire:after{content:'›';position:absolute;right:-2px;top:-12px;color:#bbefbf}.foot{border-top:1px solid #537461;padding-top:12px;font-size:11px}.srv,.empty{padding:15px 22px;border-top:1px solid var(--edge)}.srv{display:flex;align-items:center;gap:11px}.srv i{background:#e8f2e7;color:#2d6948;border-radius:10px;padding:8px;font:700 15px Consolas,monospace}.srv strong,.srv small,.endpoint small{display:block}.srv button{margin-left:auto;font-size:12px;padding:6px 8px}.routes{margin-top:20px}.route{padding:18px 22px;border-top:1px solid var(--edge)}.route-head>div:first-child{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.route h3{font-size:17px;letter-spacing:-.4px}.tag{display:inline-flex;align-items:center;gap:5px;background:#eff1ec;color:#48594f;font-size:11px;font-weight:650;border-radius:20px;padding:4px 8px}.tag:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}.running{color:#226748;background:#e5f4e8}.routepath{margin-top:7px;font-size:13px;color:var(--muted)}.endpoint{margin-top:14px;padding:10px 13px;display:flex;align-items:center;gap:12px;background:#f2f6ef;border:1px solid #dce7da;border-radius:9px}.endpoint code{font-size:15px}.endpoint button{margin-left:auto}.buttons{justify-content:flex-end;flex-wrap:wrap;gap:7px}.empty,.idle{font-size:14px;line-height:1.5;color:var(--muted)}.idle{color:white;margin:26px 0}#message:not(:empty),.err:not(:empty){background:#f7ecd9;border-radius:8px;padding:9px 12px;margin:10px 0}.err,#message{overflow-wrap:anywhere}.err{color:#883923}dialog{border:1px solid var(--edge);color:var(--ink);border-radius:15px;padding:24px;width:min(470px,94vw);max-height:90dvh}dialog::backdrop{background:#11281eb0}dialog h2{letter-spacing:-.8px}label{display:grid;gap:5px;margin:12px 0;font-weight:600;font-size:13px}input,select{min-width:0;padding:9px;border:1px solid #aebfb3;border-radius:7px;background:white}form small{display:block;font-size:12px}form .buttons{margin-top:18px}form code{overflow-wrap:anywhere}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.heading{align-items:flex-start}.topology{min-height:225px}}@media(max-width:560px){main{padding:22px 12px}.bar,.route,.srv,.empty,.topology{padding:15px}.route-head{align-items:flex-start;flex-direction:column}.heading p{font-size:13px}.maphead{align-items:flex-start}.node small{font-size:10px}.node b{font-size:12px}.node i{width:38px;height:38px}.wire{margin-top:19px}.endpoint{flex-wrap:wrap}.flow{padding:23px 0}.topology h2{font-size:18px}header strong{font-size:17px}header span{font-size:10px}}
+
+:root{--ink:#192031;--muted:#626e83;--edge:#dfe3eb;--pine:#514bda;--paper:#f6f7fa}
+body{padding-left:210px}.rail{position:fixed;inset:0 auto 0 0;width:210px;padding:30px 14px;background:#181b29;color:#f8f9ff;display:flex;flex-direction:column}.brand{display:flex;align-items:center;font-size:19px;font-weight:700;letter-spacing:-1px;margin:0 4px 51px}.brand i{background:#7167f3;font:700 29px/1 sans-serif;border-radius:8px;padding:1px 5px;margin-right:8px;transform:rotate(-6deg)}.brand sup{color:#a69eff;align-self:flex-start}.rail>small,.kicker{font:700 10px/1.4 Inter,"Segoe UI",sans-serif;letter-spacing:1.7px;color:#929bb5}.rail>small{padding:0 11px;margin-bottom:9px}.rail nav button{width:100%;display:flex;gap:12px;align-items:center;background:transparent;color:#bfc5d7;border:0;text-align:left;padding:11px 12px;margin:2px 0;font-weight:500}.rail nav button i{font:18px/1 monospace;width:20px;text-align:center}.rail nav button[aria-current=page]{background:#36364e;color:white;box-shadow:inset 3px 0 #9b91ff}.rail nav button:hover{background:#303246}.operator{margin-top:auto;padding:12px 4px;color:#d5d8e5;font-size:13px}.operator b{background:#34374d;border-radius:7px;padding:10px;color:#c8c4ff;margin-right:7px}
+header{height:58px;background:white;color:#637089;border-bottom:1px solid var(--edge);padding:0 3vw;font-size:13px}header span{border:1px solid var(--edge);border-radius:30px;font:12px Inter,"Segoe UI",sans-serif;color:#58617a;padding:5px 10px}header span:before{content:'●';color:#8882ee;margin-right:6px}main{max-width:1510px;padding:33px 3vw 50px}.heading{margin-bottom:22px}h1{font-size:clamp(30px,2.6vw,40px)}.primary:hover{background:#433fc2}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat{background:white;border:1px solid var(--edge);border-radius:11px;padding:17px 20px}.stat small,.stat span{display:block;font-size:12px}.stat span{color:#545e75}.stat strong{font-size:28px;font-weight:600;letter-spacing:-1px;display:block;margin:7px 0 2px}.workspace{display:block}.topology{padding:24px 27px;border-radius:12px;background-color:#202438;background-image:radial-gradient(#494d61 1px,transparent 1px)}.topology:before{display:none}.kicker{display:block;color:#b6b2ff;margin-bottom:6px}.maphead select{background:#34384d;border-color:#575b70}.flow{padding:26px 0 22px;max-width:1060px;margin:auto}.node{flex:0 1 22%}.node i{background:#38384f;color:#d4cfff;border-color:#706d9c}.node:last-child i{background:#254740;color:#abe4cf;border-color:#547f71}.wire{border-color:#817da1}.wire:after,.topology small,.foot{color:#c1c6da}.foot{border-color:#45495e}.routes,section{border-radius:12px}.route{padding:14px 22px}.endpoint{background:#f5f5fb;border-color:#e0e1ed}.filters{display:flex;gap:9px;padding:0 22px 14px}.filters input{width:270px;max-width:60%}input,select,button{border-color:#d4d8e4}.srv i{color:#6056c7;background:#f0effc}.bar h2 span{color:#727c92}.workspace section[hidden],[hidden]{display:none!important}.stats[hidden]{display:none}
+@media(max-width:800px){body{padding-left:0}.rail{position:static;width:100%;padding:10px 14px 6px}.brand{margin:0 0 8px}.rail>small,.operator{display:none}.rail nav{display:flex;gap:2px;overflow:auto}.rail nav button{width:auto;white-space:nowrap;padding:7px;font-size:12px}.rail nav button i{display:none}header{height:42px}.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat{padding:10px 13px}.heading{flex-wrap:wrap}.topology{padding:16px 13px}.filters{padding:0 14px 12px}.filters input{min-width:0}.buttons{gap:4px}}
+</style><script>
+const demoServers=[{ID:'sh',Name:'Shanghai',IP:'192.0.2.10',Port:22},{ID:'hk',Name:'Hong Kong',IP:'192.0.2.20',Port:22}];
+const demoRoutes=[{ID:'example',Name:'Singapore via Hong Kong',Entry:'sh',Transit:'hk',Port:24443,TransitPort:25443,Destination:'198.51.100.30:443',State:'Running'}];
+window.fetch=async function(path,options){
+ let message='',error='';
+ const x=JSON.parse(options?.body||'{}');
+ const index=demoRoutes.findIndex(r=>r.ID===x.ID);
+ if(x.Action==='server'){if(demoServers.some(s=>s.IP===x.IP))error='Server already exists.';else demoServers.push({Name:x.Name,IP:x.IP,Port:x.Port,ID:crypto.randomUUID()})}
+ if(x.Action==='removeServer'){if(demoRoutes.some(r=>r.Entry===x.ID||r.Transit===x.ID))error='Remove its routes first.';else demoServers.splice(demoServers.findIndex(s=>s.ID===x.ID),1)}
+ if(x.Action==='route'){const row={...x,ID:x.ID||crypto.randomUUID(),State:'Stopped'};if(index<0)demoRoutes.push(row);else demoRoutes[index]=row}
+ if(x.Action==='start'||x.Action==='stop')demoRoutes[index].State=x.Action==='start'?'Running':'Stopped';
+ if(x.Action==='delete')demoRoutes.splice(index,1);
+ if(x.Action==='test')message='Preview only. No network probes were run.';
+ return new Response(JSON.stringify({Servers:demoServers,Routes:demoRoutes,Message:message,error}),{status:error?400:200})
+}
+</script></head><body><aside class="rail"><div class="brand"><i>≋</i>XboardRelay<sup>+</sup></div><small>WORKSPACE</small><nav aria-label="Workspace"><button data-view="Overview"><i aria-hidden="true">⊞</i>Overview</button><button data-view="Relay servers"><i aria-hidden="true">▤</i>Relay servers</button><button data-view="Listeners"><i aria-hidden="true">◉</i>Listeners</button><button data-view="Routes"><i aria-hidden="true">⇄</i>Routes</button></nav><div class="operator"><b>OP</b> Operator</div></aside><header><div>Infrastructure &nbsp; / &nbsp; <b id="crumb">Overview</b></div><span>Sample workspace</span></header><main><div class="heading"><div><h1>Relay management</h1><p>Sample workspace · Changes reset on reload.</p></div><div class="buttons"><button id="refresh">↻ Refresh</button><button class="primary" id="create">+ Create relay</button></div></div><div id="message" role="status"></div><div class="stats"><div class="stat"><span>Relay servers</span><strong id="serversStat">—</strong><small>In inventory</small></div><div class="stat"><span>Running listeners</span><strong id="runningStat">—</strong><small>Last deployment state</small></div><div class="stat"><span>Transit routes</span><strong id="transitStat">—</strong><small>Via an intermediate server</small></div><div class="stat"><span>Direct routes</span><strong id="directStat">—</strong><small>Single forwarding hop</small></div></div><div class="workspace"><article class="topology"><div class="maphead"><div><span class="kicker">NETWORK TOPOLOGY</span><h2>Forwarding path</h2></div><select id="mapSelect" aria-label="Route to preview"></select></div><div id="flow"></div><div id="mapfoot" class="foot"></div></article><section id="inventory" hidden><div class="bar"><h2>Servers <span id="sc">0</span></h2><button class="primary" id="add">+ Add server</button></div><div id="servers"></div></section></div><section class="routes"><div class="bar"><h2>Listeners <span id="rc">0</span></h2></div><div class="filters"><input type="search" id="query" placeholder="Search name, IP or port" aria-label="Search listeners"><select id="statusFilter" aria-label="Deployment state"><option value="">All states</option><option>Running</option><option>Stopped</option><option>Needs reconciliation</option></select></div><div id="routes"></div><p class="empty" id="nomatch" hidden>No matching listeners.</p></section></main><dialog><form></form></dialog><script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let servers=[],routes=[],busy=false;
+const server=id=>servers.find(s=>s.ID===id)||{};
+function drawPath(){
+ const r=routes.find(row=>row.ID===$('#mapSelect').value);
+ const node=(symbol,name,address)=>'<div class="node"><i aria-hidden="true">'+symbol+'</i><b>'+esc(name)+'</b><small>'+esc(address)+'</small></div>';
+ const wire='<div class="wire" aria-hidden="true"></div>';
+ if(!r){$('#flow').innerHTML='<p class="idle">Create a relay to view its forwarding path.</p>';$('#mapfoot').textContent='IPv4 / TCP';return}
+ const entry=server(r.Entry),hk=server(r.Transit);
+ $('#flow').innerHTML='<div class="flow">'+node('⇥',entry.Name,entry.IP+':'+r.Port)+wire+(r.Transit?node('⇄',hk.Name,hk.IP+':'+r.TransitPort)+wire:'')+node('◎','VPN node',r.Destination)+'</div>';
+ $('#mapfoot').textContent='TCP  /  '+(r.Transit?'Via transit':'Direct route')+'  /  '+r.State;
+}
+$('#mapSelect').onchange=drawPath;
+function display(data){
+ servers=data.Servers||[];routes=data.Routes||[];
+ const select=$('#mapSelect'), previous=select.value;
+ select.innerHTML=routes.map(r=>'<option value="'+esc(r.ID)+'">'+esc(r.Name)+'</option>').join('');
+ if(routes.some(r=>r.ID===previous))select.value=previous;
+ select.hidden=!routes.length;drawPath();
+ $('#sc').textContent=servers.length;$('#rc').textContent=routes.length;
+ $('#servers').innerHTML=servers.map(s=>'<div class="srv"><i aria-hidden="true">▤</i><div><strong>'+esc(s.Name)+'</strong><small>'+esc(s.IP)+' · SSH '+s.Port+'</small></div><button data-action="removeServer" data-id="'+esc(s.ID)+'" aria-label="Remove '+esc(s.Name)+' from inventory">Remove</button></div>').join('')||'<p class="empty">Add your first Linux server to install the relay software.</p>';
+ $('#create').disabled=!servers.length;
+ $('#routes').innerHTML=routes.map(r=>{
+ const entry=server(r.Entry),hk=server(r.Transit),endpoint=entry.IP+':'+r.Port;
+ const actions=r.State==='Stopped'?['edit','start','delete']:r.State==='Running'?['test','stop']:['start','stop'];
+ const actionLabel={edit:'Edit',start:'Start',delete:'Delete',test:'Test path',stop:'Stop'};
+ const buttons=actions.map(a=>'<button data-action="'+a+'" data-id="'+esc(r.ID)+'">'+actionLabel[a]+'</button>').join('');
+ return '<div class="route"><div class="route-head"><div><h3>'+esc(r.Name)+'</h3><span class="tag '+(r.State==='Running'?'running':'')+'">'+esc(r.State)+'</span></div><div class="buttons">'+buttons+'</div></div><p class="routepath">'+esc(entry.Name)+':'+r.Port+' → '+(r.Transit?esc(hk.Name)+':'+r.TransitPort+' → ':'')+esc(r.Destination)+'</p>'+(r.State==='Running'?'<div class="endpoint"><div><small>Xboard client endpoint</small><code>'+esc(endpoint)+'</code></div><button data-copy="'+esc(endpoint)+'">Copy endpoint</button></div>':'')+'</div>';
+ }).join('')||'<p class="empty">No relay routes yet.</p>';
+ $('#serversStat').textContent=servers.length;$('#runningStat').textContent=routes.filter(r=>r.State==='Running').length;$('#transitStat').textContent=routes.filter(r=>r.Transit).length;$('#directStat').textContent=routes.filter(r=>!r.Transit).length;filterRoutes();
+}
+
+let currentView='Overview';
+function showView(view){
+ currentView=view;
+ document.querySelectorAll('[data-view]').forEach(button=>{
+  if(button.dataset.view===view)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');
+ });
+ $('#crumb').textContent=view;
+ $('h1').textContent=view==='Overview'?'Relay overview':view;
+ $('.heading p').textContent={Overview:'Monitor relay infrastructure and forwarding paths.','Relay servers':'Install and manage forwarding servers.',Listeners:'Find and manage incoming TCP listeners.',Routes:'Inspect forwarding paths and deployment state.'}[view];
+ $('.stats').hidden=view!=='Overview';
+ $('.topology').hidden=!['Overview','Routes'].includes(view);
+ $('#inventory').hidden=view!=='Relay servers';
+ $('.routes').hidden=view==='Relay servers';
+ $('#create').hidden=view==='Relay servers';
+}
+document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>showView(button.dataset.view));
+function filterRoutes(){
+ const term=$('#query').value.toLowerCase().trim(),state=$('#statusFilter').value;
+ let count=0;
+ document.querySelectorAll('#routes .route').forEach((el,i)=>{
+  const r=routes[i],entry=server(r.Entry),hk=server(r.Transit);
+  const text=[r.Name,r.Destination,r.Port,entry.Name,entry.IP,hk.Name,hk.IP,r.TransitPort].join(' ').toLowerCase();
+  el.hidden=!(text.includes(term)&&(!state||r.State===state));if(!el.hidden)count++;
+ });
+ $('#nomatch').hidden=!routes.length||count!==0;
+}
+$('#query').oninput=filterRoutes;$('#statusFilter').onchange=filterRoutes;
+showView(currentView);
+
+async function request(payload){
+ if(busy)return;busy=true;const dlg=$('dialog'),msg=dlg.open?$('.err'):$('#message');
+ msg.textContent=payload?'Applying changes…':'Loading…';document.querySelectorAll('button').forEach(b=>b.disabled=true);
+ try{const res=await fetch('/api',payload?{method:'POST',headers:{'Content-Type':'application/json','X-Relay-Panel':'1'},body:JSON.stringify(payload)}:{});
+ const data=await res.json();if(!res.ok)throw Error(data.error||'Request failed');
+ if(dlg.open)dlg.close();display(data);$('#message').textContent=data.Message||(payload?'Saved.':'');
+ }catch(e){msg.textContent=e.message;if(!dlg.open&&payload){try{const r=await fetch('/api');if(r.ok)display(await r.json())}catch{}}}
+ finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);$('#create').disabled=!servers.length}
+}
+const field=(label,name,value='',type='text',attrs='required')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+attrs+'></label>';
+function openForm(title,body,submit,onSave){
+ const f=$('form');f.innerHTML='<h2>'+title+'</h2>'+body+'<p class="err" role="alert"></p><div class="buttons"><button type="button" id="cancel">Cancel</button><button class="primary">'+submit+'</button></div>';
+ $('#cancel').onclick=()=>$('dialog').close();f.onsubmit=e=>{e.preventDefault();onSave(Object.fromEntries(new FormData(f)))};$('dialog').showModal();
+}
+$('#add').onclick=()=>openForm('Add server',field('Server name','Name')+field('Public IPv4 address','IP')+field('SSH port','Port',22,'number','required min="1" max="65535"')+''+''+''+'<small>Use a sample address for this preview.</small>','Add sample server',v=>request({...v,Action:'server',Port:Number(v.Port)}));
+function routeForm(r={}){
+ const options=id=>servers.map(s=>'<option value="'+s.ID+'" '+(s.ID===id?'selected':'')+'>'+esc(s.Name)+' · '+esc(s.IP)+'</option>').join('');
+ openForm(r.ID?'Edit relay':'Create relay',field('Relay name','Name',r.Name)+'<label>Incoming server<select name="Entry">'+options(r.Entry)+'</select></label>'+field('Incoming TCP port','Port',r.Port||24443,'number','required min="1024" max="65535"')+'<label>Forward through<select name="Transit"><option value="">Direct to destination</option>'+options(r.Transit)+'</select></label><div id="transitPort">'+field('Transit TCP port','TransitPort',r.TransitPort||25443,'number','min="1024" max="65535"')+'</div>'+field('VPN node server IP (actual inbound IPv4)','NodeIP',(r.Destination||'').split(':')[0])+field('VPN node inbound TCP port','NodePort',(r.Destination||'').split(':')[1]||'','number','required min="1" max="65535"')+'<small>Use the address and listening port of the existing VPN service. Keep the protocol, UUID and TLS settings in Xboard.</small>','Save route',v=>request({...v,Action:'route',Destination:v.NodeIP.trim()+':'+v.NodePort,ID:r.ID||'',Port:Number(v.Port),TransitPort:Number(v.TransitPort)}));
+ const f=$('form');function sync(){for(const o of f.Transit.options)o.disabled=o.value===f.Entry.value;if(f.Transit.value===f.Entry.value)f.Transit.value='';$('#transitPort').hidden=!f.Transit.value}f.Entry.onchange=f.Transit.onchange=sync;sync();
+}
+$('#refresh').onclick=()=>request();$('#create').onclick=()=>routeForm();
+$('dialog').addEventListener('cancel',e=>{if(busy)e.preventDefault()});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||busy)return;if(b.dataset.copy){try{await navigator.clipboard.writeText(b.dataset.copy);$('#message').textContent='Endpoint copied.'}catch{$('#message').textContent=b.dataset.copy}return}
+ const a=b.dataset.action,id=b.dataset.id;if(!a)return;if(a==='edit'){routeForm(routes.find(r=>r.ID===id));return}
+ if(['stop','delete','removeServer'].includes(a)&&!confirm(a==='stop'?'Stop this relay and close its active connections?':a==='delete'?'Delete this stopped route?':'Remove this server from inventory? The installed binary and SSH key will remain on the host.'))return;
+ request({Action:a,ID:id});
+});
+request();
+</script></body></html>
+
+
