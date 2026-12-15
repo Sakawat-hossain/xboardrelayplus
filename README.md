@@ -109,4 +109,10 @@ bash ./tools/route-bench.sh --no-vantage --samples 40 203.0.113.10:24443 198.51.
 
 ## 📈 Star History
 
-[![Stargazers over time](https://starchart.cc/Sakawat-hossain/xboardrelayplus.svg)](https://starchart.cc/Sakawat-hossain/xboardrelayplus)
+<a href="https://www.star-history.com/#Sakawat-hossain/xboardrelayplus&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=Sakawat-hossain/xboardrelayplus&type=date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=Sakawat-hossain/xboardrelayplus&type=date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=Sakawat-hossain/xboardrelayplus&type=date" />
+ </picture>
+</a>
