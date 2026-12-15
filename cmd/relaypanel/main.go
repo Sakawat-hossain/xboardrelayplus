@@ -54,6 +54,7 @@ type input struct {
 	Action, ID, Name, IP, Fingerprint, Password, Entry, Transit, Destination string
 	Port, TransitPort                                                        int
 	UDP, ProxyProtocol                                                       bool
+	TLSMode, TLSSNI, TLSPinSHA256, TLSCert, TLSKey                           string
 }
 
 type authFailureBucket struct {
@@ -214,7 +215,7 @@ func (m *manager) validateLocked(r Route) error {
 			}
 		}
 	}
-	return nil
+	return validateRouteTLS(r)
 }
 
 // deploy invokes SSH operations with copied Server structs, safe to run with m.mu unlocked.
@@ -344,6 +345,11 @@ func (m *manager) change(x input) (string, error) {
 			TransitPort:   x.TransitPort,
 			UDP:           x.UDP,
 			ProxyProtocol: x.ProxyProtocol,
+			TLSMode:       strings.TrimSpace(x.TLSMode),
+			TLSSNI:        strings.TrimSpace(x.TLSSNI),
+			TLSPinSHA256:  strings.TrimSpace(x.TLSPinSHA256),
+			TLSCert:       strings.TrimSpace(x.TLSCert),
+			TLSKey:        strings.TrimSpace(x.TLSKey),
 		}
 		if e := m.validateLocked(r); e != nil {
 			return "", e

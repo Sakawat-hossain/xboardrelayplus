@@ -273,5 +273,27 @@ func TestShellQuoteRouteIDAndSystemdUnitGeneration(t *testing.T) {
 	if !strings.Contains(transitArgs, "-proxy-protocol 'both'") || !strings.Contains(transitBody, "'edge.example.com:443'") {
 		t.Fatalf("transit unit/args missing -proxy-protocol both or target:\n%s\n%s", transitBody, transitArgs)
 	}
+
+	rTLS := r
+	rTLS.TLSMode = "tunnel"
+	rTLS.TLSSNI = "transit.example.com"
+	rTLS.TLSPinSHA256 = strings.Repeat("ab", 32)
+	rTLS.TLSCert = "/etc/xboardrelayplus/cert.pem"
+	rTLS.TLSKey = "/etc/xboardrelayplus/key.pem"
+
+	_, _, tlsEntryArgs, err := buildUnitAndArgs(sEntry, rTLS, rTLS.Port, "192.0.2.20:25443", "0.0.0.0/0")
+	if err != nil {
+		t.Fatalf("tls entry buildUnitAndArgs failed: %v", err)
+	}
+	if !strings.Contains(tlsEntryArgs, "-tls-mode 'client'") || !strings.Contains(tlsEntryArgs, "-tls-pin-sha256") {
+		t.Fatalf("expected -tls-mode client and -tls-pin-sha256 in %q", tlsEntryArgs)
+	}
+	_, _, tlsTransitArgs, err := buildUnitAndArgs(sTransit, rTLS, rTLS.TransitPort, rTLS.Destination, "192.0.2.10/32")
+	if err != nil {
+		t.Fatalf("tls transit buildUnitAndArgs failed: %v", err)
+	}
+	if !strings.Contains(tlsTransitArgs, "-tls-mode 'server'") || !strings.Contains(tlsTransitArgs, "-tls-cert '/etc/xboardrelayplus/cert.pem'") {
+		t.Fatalf("expected -tls-mode server and -tls-cert in %q", tlsTransitArgs)
+	}
 	_ = os.RemoveAll
 }

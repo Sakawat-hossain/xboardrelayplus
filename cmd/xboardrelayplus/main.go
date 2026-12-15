@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"crypto/tls"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -38,6 +39,9 @@ type agent struct {
 	maxUDPSessions                 int
 	drainTimeout                   time.Duration
 	allowPrivate                   bool
+	tlsOpts                        tlsConfigOptions
+	serverTLSCfg                   *tls.Config
+	clientTLSCfg                   *tls.Config
 
 	resolver *targetResolver
 	active   atomic.Int32
@@ -108,9 +112,13 @@ func (a *agent) poll() error {
 	defer a.mu.Unlock()
 
 	if *state.Enabled && a.listener == nil {
-		l, err := net.Listen("tcp", a.bind)
+		rawLn, err := net.Listen("tcp", a.bind)
 		if err != nil {
 			return err
+		}
+		l := net.Listener(rawLn)
+		if a.serverTLSCfg != nil {
+			l = &tunedTLSListener{Listener: rawLn, tlsCfg: a.serverTLSCfg}
 		}
 		if a.enableUDP && a.udp == nil {
 			res, err := a.ensureResolver()
@@ -222,12 +230,11 @@ func (a *agent) handleConn(c net.Conn) {
 		return
 	}
 
-	upstream, err := net.DialTimeout("tcp", targetAddr, 5*time.Second)
+	upstream, err := dialUpstreamConn(context.Background(), targetAddr, a.clientTLSCfg)
 	if err != nil {
 		return
 	}
 	defer upstream.Close()
-	tuneTCPConn(upstream)
 
 	if proxyProtoNeedsSend(ppMode) {
 		_ = upstream.SetWriteDeadline(time.Now().Add(5 * time.Second))
@@ -248,8 +255,8 @@ func (a *agent) handleConn(c net.Conn) {
 	done := make(chan struct{}, 2)
 	pipe := func(dst, src net.Conn) {
 		_, _ = io.Copy(dst, src)
-		if tc, ok := dst.(*net.TCPConn); ok {
-			_ = tc.CloseWrite()
+		if cw, ok := dst.(interface{ CloseWrite() error }); ok {
+			_ = cw.CloseWrite()
 		}
 		_ = dst.SetReadDeadline(time.Now().Add(30 * time.Second))
 		done <- struct{}{}
@@ -314,7 +321,31 @@ func main() {
 	flag.DurationVar(&a.udpTimeout, "udp-timeout", defaultUDPTimeout, "idle timeout for UDP NAT sessions")
 	flag.IntVar(&a.maxUDPSessions, "max-udp-sessions", defaultMaxUDPSessions, "maximum concurrent UDP sessions")
 	flag.DurationVar(&a.drainTimeout, "drain-timeout", defaultDrainTimeout, "graceful drain wait before exit on SIGINT/SIGTERM")
+	flag.StringVar(&a.tlsOpts.mode, "tls-mode", "none", "inter-relay TLS 1.3 tunnel mode: none, client, or server")
+	flag.StringVar(&a.tlsOpts.certFile, "tls-cert", "", "server certificate PEM path when -tls-mode=server")
+	flag.StringVar(&a.tlsOpts.keyFile, "tls-key", "", "server private key PEM path when -tls-mode=server")
+	flag.StringVar(&a.tlsOpts.sni, "tls-sni", "", "TLS ServerName/SNI when -tls-mode=client")
+	flag.StringVar(&a.tlsOpts.caFile, "tls-ca", "", "custom CA PEM path when -tls-mode=client")
+	flag.StringVar(&a.tlsOpts.pinSHA256, "tls-pin-sha256", "", "pinned server certificate SHA-256 hex digest when -tls-mode=client")
 	flag.Parse()
+
+	tlsMode, err := parseTLSMode(a.tlsOpts.mode)
+	if err != nil {
+		log.Fatal(err)
+	}
+	a.tlsOpts.mode = tlsMode
+	switch tlsMode {
+	case tlsModeServer:
+		a.serverTLSCfg, err = buildServerTLSConfig(a.tlsOpts)
+		if err != nil {
+			log.Fatal(err)
+		}
+	case tlsModeClient:
+		a.clientTLSCfg, err = buildClientTLSConfig(a.tlsOpts)
+		if err != nil {
+			log.Fatal(err)
+		}
+	}
 
 	mode, err := parseProxyProtoMode(a.proxyProtocol, a.proxyProtocolV2)
 	if err != nil {
@@ -353,9 +384,13 @@ func main() {
 	defer stopSig()
 
 	if *local {
-		l, err := net.Listen("tcp", a.bind)
+		rawLn, err := net.Listen("tcp", a.bind)
 		if err != nil {
 			log.Fatal(err)
+		}
+		l := net.Listener(rawLn)
+		if a.serverTLSCfg != nil {
+			l = &tunedTLSListener{Listener: rawLn, tlsCfg: a.serverTLSCfg}
 		}
 		a.mu.Lock()
 		a.listener = l

@@ -25,6 +25,8 @@ const commandTimeout = 90 * time.Second
 var (
 	routeIDPattern  = regexp.MustCompile(`^[A-Za-z0-9_-]{1,64}$`)
 	hostnamePattern = regexp.MustCompile(`^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*\.?$`)
+	tlsPinPattern   = regexp.MustCompile(`^(?:sha256:)?[A-Fa-f0-9]{64}$`)
+	safePathPattern = regexp.MustCompile(`^[A-Za-z0-9_./-]+$`)
 )
 
 type Server struct {
@@ -34,8 +36,13 @@ type Server struct {
 type Route struct {
 	ID, Name, Entry, Transit, Destination, State string
 	Port, TransitPort                            int
-	UDP                                          bool `json:"udp,omitempty"`
-	ProxyProtocol                                bool `json:"proxy_protocol,omitempty"`
+	UDP                                          bool   `json:"udp,omitempty"`
+	ProxyProtocol                                bool   `json:"proxy_protocol,omitempty"`
+	TLSMode                                      string `json:"tls_mode,omitempty"`
+	TLSSNI                                       string `json:"tls_sni,omitempty"`
+	TLSPinSHA256                                 string `json:"tls_pin_sha256,omitempty"`
+	TLSCert                                      string `json:"tls_cert,omitempty"`
+	TLSKey                                       string `json:"tls_key,omitempty"`
 }
 type inventory struct {
 	Servers []Server
@@ -206,16 +213,43 @@ func (r remote) install(s Server, password string) error {
 		return e
 	}
 	sysctlCmd := `set -eu
+modprobe tcp_bbr >/dev/null 2>&1 || true
 if [ -d /etc/sysctl.d ]; then
-  cat > /etc/sysctl.d/99-xboardrelayplus.conf <<'EOF'
+  mem_kb=$(awk '/MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 1048576)
+  if [ "${mem_kb:-0}" -ge 4194304 ]; then
+    tcp_max=33554432; tcp_rmem_max=16777216
+  elif [ "${mem_kb:-0}" -ge 2097152 ]; then
+    tcp_max=16777216; tcp_rmem_max=8388608
+  else
+    tcp_max=8388608; tcp_rmem_max=4194304
+  fi
+  cat > /etc/sysctl.d/99-xboardrelayplus.conf <<EOF
 net.core.default_qdisc = fq
 net.ipv4.tcp_congestion_control = bbr
-net.core.rmem_max = 16777216
-net.core.wmem_max = 16777216
-net.ipv4.tcp_rmem = 4096 87380 16777216
-net.ipv4.tcp_wmem = 4096 65536 16777216
+net.core.rmem_max = ${tcp_max}
+net.core.wmem_max = ${tcp_max}
+net.ipv4.tcp_rmem = 4096 87380 ${tcp_rmem_max}
+net.ipv4.tcp_wmem = 4096 65536 ${tcp_rmem_max}
+net.core.netdev_budget = 600
+net.core.netdev_budget_usecs = 8000
 EOF
   sysctl -p /etc/sysctl.d/99-xboardrelayplus.conf >/dev/null 2>&1 || sysctl --system >/dev/null 2>&1 || true
+fi
+default_iface=$(ip -o -4 route show to default 2>/dev/null | awk 'NR==1 {print $5}')
+if [ -n "${default_iface:-}" ] && command -v tc >/dev/null 2>&1; then
+  tc qdisc replace dev "$default_iface" root fq >/dev/null 2>&1 || true
+fi
+mkdir -p /etc/systemd/journald.conf.d
+cat > /etc/systemd/journald.conf.d/99-xboardrelayplus.conf <<'EOF'
+[Journal]
+SystemMaxUse=100M
+MaxFileSec=7day
+EOF
+systemctl restart systemd-journald >/dev/null 2>&1 || true
+if [ "$(nproc 2>/dev/null || echo 2)" -le 1 ]; then
+  for t in apt-daily.timer apt-daily-upgrade.timer motd-news.timer man-db.timer dpkg-db-backup.timer; do
+    systemctl disable --now "$t" >/dev/null 2>&1 || true
+  done
 fi`
 	if _, e = command(c, sysctlCmd, nil); e != nil {
 		return e
@@ -230,6 +264,31 @@ fi`
 		return fmt.Errorf("verify panel SSH key: %w", e)
 	}
 	return check.Close()
+}
+
+func validateRouteTLS(r Route) error {
+	mode := strings.TrimSpace(r.TLSMode)
+	switch mode {
+	case "", "none":
+		return nil
+	case "tunnel":
+		if r.Transit == "" {
+			return errors.New("TLS tunnel mode requires a transit server")
+		}
+		if r.TLSCert == "" || r.TLSKey == "" || !safePathPattern.MatchString(r.TLSCert) || !safePathPattern.MatchString(r.TLSKey) {
+			return errors.New("valid -tls-cert and -tls-key paths are required on the transit server")
+		}
+	case "client":
+	default:
+		return fmt.Errorf("invalid TLS mode %q", r.TLSMode)
+	}
+	if r.TLSSNI != "" && !hostnamePattern.MatchString(r.TLSSNI) {
+		return errors.New("invalid TLS SNI hostname")
+	}
+	if r.TLSPinSHA256 != "" && !tlsPinPattern.MatchString(strings.ReplaceAll(r.TLSPinSHA256, ":", "")) {
+		return errors.New("invalid TLS SHA-256 certificate pin (expected 64 hex chars)")
+	}
+	return nil
 }
 
 func unitName(id string) string { return "xboardrelayplus-" + id + ".service" }
@@ -264,6 +323,30 @@ func buildUnitAndArgs(s Server, route Route, port int, target, source string) (u
 			ppMode = "both"
 		}
 		parts = append(parts, "-proxy-protocol", shellQuote(ppMode))
+	}
+	if err := validateRouteTLS(route); err != nil {
+		return "", "", "", err
+	}
+	if route.TLSMode == "tunnel" && route.Transit != "" {
+		if s.ID == route.Transit {
+			parts = append(parts, "-tls-mode", shellQuote("server"), "-tls-cert", shellQuote(route.TLSCert), "-tls-key", shellQuote(route.TLSKey))
+		} else {
+			parts = append(parts, "-tls-mode", shellQuote("client"))
+			if route.TLSSNI != "" {
+				parts = append(parts, "-tls-sni", shellQuote(route.TLSSNI))
+			}
+			if route.TLSPinSHA256 != "" {
+				parts = append(parts, "-tls-pin-sha256", shellQuote(route.TLSPinSHA256))
+			}
+		}
+	} else if route.TLSMode == "client" {
+		parts = append(parts, "-tls-mode", shellQuote("client"))
+		if route.TLSSNI != "" {
+			parts = append(parts, "-tls-sni", shellQuote(route.TLSSNI))
+		}
+		if route.TLSPinSHA256 != "" {
+			parts = append(parts, "-tls-pin-sha256", shellQuote(route.TLSPinSHA256))
+		}
 	}
 	quotedArgs = strings.Join(parts, " ")
 	body = fmt.Sprintf(
