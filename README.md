@@ -37,6 +37,15 @@
 
 ## 🚀 Quick Start
 
+### Deployment Guides
+
+**Go 1.24 or later** is required for native/source builds (no PHP, MySQL, or Redis required). Docker deployments bundle `relaypanel` together with both `linux/amd64` and `linux/arm64` relay agent binaries inside the container.
+
+- [Deploy with 1Panel](./docs/en/installation/1panel.md)
+- [Deploy with Docker Compose](./docs/en/installation/docker-compose.md)
+- [Deploy with aaPanel](./docs/en/installation/aapanel.md)
+- [Deploy with aaPanel + Docker](./docs/en/installation/aapanel-docker.md) (Recommended)
+
 ### 1. Build Panel & Linux Agents
 
 ```bash
@@ -94,6 +103,10 @@ bash ./tools/route-bench.sh --no-vantage --samples 40 203.0.113.10:24443 198.51.
 
 ## 📖 Documentation
 
+- [Deploy with 1Panel](./docs/en/installation/1panel.md)
+- [Deploy with Docker Compose](./docs/en/installation/docker-compose.md)
+- [Deploy with aaPanel](./docs/en/installation/aapanel.md)
+- [Deploy with aaPanel + Docker](./docs/en/installation/aapanel-docker.md) (Recommended)
 - [Architecture & Design Notes](./docs/PROJECT_DESIGN.md)
 - [Windows Bench Launcher](./tools/route-bench.cmd) & [Bench Script](./tools/route-bench.sh)
 - [Web UI Prototype](./preview.html)
@@ -102,7 +115,7 @@ bash ./tools/route-bench.sh --no-vantage --samples 40 203.0.113.10:24443 198.51.
 
 ## 🔔 Important Notes
 
-1. **Panel Security:** `relaypanel` binds exclusively to loopback (`127.0.0.1:8787`). Administer remotely over an SSH tunnel or HTTPS reverse proxy, keep a single panel process per `relay-data/` directory, and back up `relay-data/` (contains `inventory.json` and `management.key`).
+1. **Panel Security:** `relaypanel` binds exclusively to loopback (`127.0.0.1:8787`) by default. Docker bridge templates pass `-allow-non-loopback` inside the isolated container while mapping only host `127.0.0.1:8787:8787`. Administer remotely over an SSH tunnel or HTTPS reverse proxy, keep a single panel process per `relay-data/` directory, and back up `relay-data/` (contains `inventory.json` and `management.key`).
 2. **Binary Management:** `bin/` and `relay-data/` are git-ignored so large compiled binaries and private SSH keys are never committed to Git.
 
 ---

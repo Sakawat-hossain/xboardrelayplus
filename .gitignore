@@ -1,2 +1,5 @@
 relay-data/
 bin/
+.env
+compose.yaml
+compose.host.yaml

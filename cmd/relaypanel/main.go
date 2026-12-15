@@ -498,6 +498,15 @@ func (m *manager) handler(password string) http.HandlerFunc {
 		w.Header().Set("Referrer-Policy", "no-referrer")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
+		if r.URL.Path == "/healthz" && (r.Method == "GET" || r.Method == "HEAD") {
+			w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
+			if r.Method == "GET" {
+				_, _ = w.Write([]byte("ok\n"))
+			}
+			return
+		}
+
 		if limiter.isBlocked(r) {
 			w.Header().Set("Retry-After", "300")
 			http.Error(w, "Too many authentication attempts", http.StatusTooManyRequests)
@@ -567,14 +576,27 @@ func (m *manager) handler(password string) http.HandlerFunc {
 	}
 }
 
+// validateListenAddr ensures the panel only binds to loopback unless the operator
+// explicitly opts into non-loopback binding inside an isolated container bridge network.
+func validateListenAddr(addr string, allowNonLoopback bool) error {
+	ap, err := netip.ParseAddrPort(addr)
+	if err != nil {
+		return errors.New("use a loopback listener with an HTTPS reverse proxy for remote access")
+	}
+	if !ap.Addr().IsLoopback() && !allowNonLoopback {
+		return errors.New("use a loopback listener with an HTTPS reverse proxy for remote access")
+	}
+	return nil
+}
+
 func main() {
 	dir := flag.String("data", "relay-data", "private state directory")
 	bin := flag.String("bin", "bin", "Linux agent binary directory")
 	addr := flag.String("listen", "127.0.0.1:8787", "loopback HTTP listener behind HTTPS proxy")
+	allowNonLoopback := flag.Bool("allow-non-loopback", false, "allow binding non-loopback address (only inside isolated containers behind a host loopback port mapping)")
 	flag.Parse()
-	ap, e := netip.ParseAddrPort(*addr)
-	if e != nil || !ap.Addr().IsLoopback() {
-		log.Fatal("use a loopback listener with an HTTPS reverse proxy for remote access")
+	if e := validateListenAddr(*addr, *allowNonLoopback); e != nil {
+		log.Fatal(e)
 	}
 	pass := os.Getenv("RELAY_ADMIN_PASSWORD")
 	if len(pass) < 12 {

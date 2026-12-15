@@ -297,3 +297,53 @@ func TestShellQuoteRouteIDAndSystemdUnitGeneration(t *testing.T) {
 	}
 	_ = os.RemoveAll
 }
+
+func TestValidateListenAddr(t *testing.T) {
+	if err := validateListenAddr("127.0.0.1:8787", false); err != nil {
+		t.Fatalf("expected 127.0.0.1:8787 allowed: %v", err)
+	}
+	if err := validateListenAddr("[::1]:8787", false); err != nil {
+		t.Fatalf("expected [::1]:8787 allowed: %v", err)
+	}
+	if err := validateListenAddr("0.0.0.0:8787", false); err == nil {
+		t.Fatal("expected 0.0.0.0:8787 rejected without -allow-non-loopback")
+	}
+	if err := validateListenAddr("0.0.0.0:8787", true); err != nil {
+		t.Fatalf("expected 0.0.0.0:8787 allowed with -allow-non-loopback: %v", err)
+	}
+	for _, allow := range []bool{false, true} {
+		if err := validateListenAddr("bad-addr", allow); err == nil {
+			t.Fatalf("expected invalid address rejected (allow=%v)", allow)
+		}
+	}
+}
+
+func TestHealthzBypassesAuthAndRateLimit(t *testing.T) {
+	h := (&manager{}).handler("test-password")
+
+	for i := 0; i < authMaxFailures+2; i++ {
+		req := httptest.NewRequest("GET", "/healthz", nil)
+		req.RemoteAddr = "127.0.0.1:54321"
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != http.StatusOK || strings.TrimSpace(w.Body.String()) != "ok" {
+			t.Fatalf("GET /healthz attempt %d: code=%d body=%q", i, w.Code, w.Body.String())
+		}
+	}
+
+	headReq := httptest.NewRequest("HEAD", "/healthz", nil)
+	headReq.RemoteAddr = "127.0.0.1:54321"
+	headW := httptest.NewRecorder()
+	h.ServeHTTP(headW, headReq)
+	if headW.Code != http.StatusOK || headW.Body.Len() != 0 {
+		t.Fatalf("HEAD /healthz: code=%d bodyLen=%d", headW.Code, headW.Body.Len())
+	}
+
+	rootReq := httptest.NewRequest("GET", "/", nil)
+	rootReq.RemoteAddr = "127.0.0.1:54321"
+	rootW := httptest.NewRecorder()
+	h.ServeHTTP(rootW, rootReq)
+	if rootW.Code != http.StatusUnauthorized {
+		t.Fatalf("expected GET / without auth to return 401 (not 429), got %d", rootW.Code)
+	}
+}

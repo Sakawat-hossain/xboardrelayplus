@@ -1,0 +1,10 @@
+.git
+.github
+bin/
+relay-data/
+.env
+compose.yaml
+compose.host.yaml
+*.exe
+preview.html
+Start-Panel.cmd

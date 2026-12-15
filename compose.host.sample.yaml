@@ -1,0 +1,20 @@
+services:
+  xboardrelayplus:
+    image: ghcr.io/sakawat-hossain/xboardrelayplus:latest
+    # To build directly from source instead of pulling GHCR, uncomment the next line:
+    # build: .
+    container_name: xboardrelayplus
+    restart: unless-stopped
+    network_mode: host
+    command:
+      - "-listen"
+      - "127.0.0.1:${RELAY_LISTEN_PORT:-8787}"
+      - "-data"
+      - "/app/relay-data"
+      - "-bin"
+      - "/app/bin"
+    environment:
+      TZ: ${TZ:-UTC}
+      RELAY_ADMIN_PASSWORD: ${RELAY_ADMIN_PASSWORD:-}
+    volumes:
+      - ./relay-data:/app/relay-data
